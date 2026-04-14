@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmaPlus – Bot WhatsApp</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #25D366;
+    --green-dark: #128C7E;
+    --green-light: #DCF8C6;
+    --farma: #00875A;
+    --farma-light: #E8F5EF;
+    --bg: #ECE5DD;
+    --bubble-in: #ffffff;
+    --bubble-out: #DCF8C6;
+    --text: #111B21;
+    --muted: #667781;
+    --header-bg: #128C7E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .phone-wrap {
+    width: 390px;
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.22), 0 0 0 8px #1a1a1a, 0 0 0 10px #333;
+    position: relative;
+    background: #1a1a1a;
+  }
+
+  .phone-screen {
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 780px;
+    background: var(--bg);
+  }
+
+  /* Status bar */
+  .status-bar {
+    background: var(--header-bg);
+    padding: 6px 20px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: white;
+    font-weight: 600;
+  }
+
+  /* WA Header */
+  .wa-header {
+    background: var(--header-bg);
+    padding: 10px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+  }
+
+  .wa-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--farma), #00BFA5);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 800;
+    color: white; flex-shrink: 0;
+  }
+
+  .wa-name { font-weight: 600; font-size: 15px; }
+  .wa-status { font-size: 11px; opacity: .8; }
+
+  .wa-icons { margin-left: auto; display: flex; gap: 18px; opacity: .9; }
+  .wa-icons svg { width: 20px; height: 20px; }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-area::-webkit-scrollbar { display: none; }
+
+  /* Date divider */
+  .date-divider {
+    text-align: center;
+    margin: 8px 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: rgba(255,255,255,.75);
+    border-radius: 8px;
+    padding: 3px 10px;
+    width: fit-content;
+    align-self: center;
+  }
+
+  /* Bubbles */
+  .bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    max-width: 82%;
+    animation: popIn .25s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.85) translateY(6px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .bubble-wrap.incoming { align-self: flex-start; }
+  .bubble-wrap.outgoing { align-self: flex-end; }
+
+  .bubble {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    position: relative;
+    word-break: break-word;
+  }
+
+  .bubble-wrap.incoming .bubble {
+    background: var(--bubble-in);
+    border-top-left-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+
+  .bubble-wrap.outgoing .bubble {
+    background: var(--bubble-out);
+    border-top-right-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+
+  .bubble-time {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 2px;
+    padding-right: 2px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    justify-content: flex-end;
+  }
+
+  .bubble-time .ticks { color: #53bdeb; }
+
+  /* Options buttons */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+    width: 100%;
+    align-self: flex-start;
+    max-width: 82%;
+    animation: popIn .3s .1s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  .opt-btn {
+    background: white;
+    border: 1.5px solid var(--green);
+    color: var(--green-dark);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+
+  .opt-btn:hover {
+    background: var(--green);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(37,211,102,.3);
+  }
+
+  .opt-btn:active { transform: translateY(0); }
+
+  /* Input field */
+  .wa-input-bar {
+    background: #f0f0f0;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wa-input {
+    flex: 1;
+    background: white;
+    border: none;
+    border-radius: 22px;
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .wa-send {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--green-dark);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    transition: background .15s;
+    flex-shrink: 0;
+  }
+
+  .wa-send:hover { background: var(--green); }
+
+  /* Link in bubble */
+  .bubble a { color: #0074CC; text-decoration: underline; font-size: 13px; }
+
+  /* State: hidden */
+  .step { display: none; flex-direction: column; gap: 4px; }
+  .step.active { display: flex; }
+
+  /* Success screen */
+  .success-icon {
+    font-size: 38px; text-align: center; margin-bottom: 4px;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex; align-items: center; gap: 4px;
+    background: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border-top-left-radius: 2px;
+    width: fit-content;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    animation: popIn .2s both;
+  }
+
+  .typing-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30%         { transform: translateY(-6px); }
+  }
+
+  /* Reset */
+  .reset-btn {
+    position: absolute;
+    bottom: 90px; right: -56px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    writing-mode: vertical-rl;
+    letter-spacing: .5px;
+  }
+
+  .reset-btn:hover { background: #555; }
+
+  .form-input-chat {
+    background: white;
+    border: none;
+    border-bottom: 2px solid var(--green);
+    padding: 6px 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    color: var(--text);
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<div style="position:relative; display:inline-block;">
+<div class="phone-wrap">
+  <div class="phone-screen">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>▮▮▮▮ WiFi 🔋</span>
+    </div>
+
+    <!-- WA Header -->
+    <div class="wa-header">
+      <div class="wa-avatar">FP</div>
+      <div>
+        <div class="wa-name">FarmaPlus Beneficios</div>
+        <div class="wa-status">en línea</div>
+      </div>
+      <div class="wa-icons">
+        <svg fill="white" viewBox="0 0 24 24"><path d="M15.9 14.3H15l-.3-.3c1-1.1 1.6-2.7 1.6-4.3C16.3 5.8 13.5 3 10 3S3.7 5.8 3.7 9.7s2.8 6.7 6.3 6.7c1.6 0 3-.6 4.1-1.6l.3.3v.8l5.1 5.1 1.5-1.5-5.1-5.2zm-5.9 0C7.2 14.3 4.8 11.9 4.8 9s2.4-5.3 5.2-5.3S15.2 6.1 15.2 9s-2.4 5.3-5.2 5.3z"/></svg>
+        <svg fill="white" viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-area" id="chatArea">
+      <div class="date-divider">Hoy</div>
+    </div>
+
+    <!-- Input bar -->
+    <div class="wa-input-bar">
+      <input class="wa-input" id="userInput" placeholder="Escribe un mensaje..." readonly>
+      <button class="wa-send" id="sendBtn" onclick="sendUserText()">
+        <svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>
+<button class="reset-btn" onclick="resetFlow()">↺ Reiniciar</button>
+</div>
+
+<script>
+const chat = document.getElementById('chatArea');
+let state = 'start';
+let userData = {};
+
+const time = () => {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+};
+
+function scrollBottom() {
+  setTimeout(() => chat.scrollTop = chat.scrollHeight, 50);
+}
+
+function addBubble(text, type='incoming', delay=0) {
+  return new Promise(res => {
+    setTimeout(() => {
+      // typing indicator for incoming
+      let typingEl = null;
+      if (type === 'incoming' && delay > 0) {
+        typingEl = document.createElement('div');
+        typingEl.className = 'bubble-wrap incoming';
+        typingEl.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+        chat.appendChild(typingEl);
+        scrollBottom();
+      }
+
+      const removeTyping = () => {
+        if (typingEl) typingEl.remove();
+        const wrap = document.createElement('div');
+        wrap.className = `bubble-wrap ${type}`;
+        const ticks = type === 'outgoing' ? `<span class="ticks">✓✓</span>` : '';
+        wrap.innerHTML = `<div class="bubble">${text}</div><div class="bubble-time">${time()} ${ticks}</div>`;
+        chat.appendChild(wrap);
+        scrollBottom();
+        res(wrap);
+      };
+
+      if (type === 'incoming' && delay > 0) {
+        setTimeout(removeTyping, 900);
+      } else {
+        setTimeout(removeTyping, delay);
+      }
+    }, delay > 0 && type === 'incoming' ? 0 : delay);
+  });
+}
+
+function addOptions(options, delay=0) {
+  return new Promise(res => {
+    setTimeout(() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          // Remove options
+          wrap.remove();
+          opt.action();
+        };
+        wrap.appendChild(btn);
+      });
+      chat.appendChild(wrap);
+      scrollBottom();
+      res(wrap);
+    }, delay);
+  });
+}
+
+async function startFlow() {
+  state = 'welcome';
+  await addBubble('👋 ¡Hola! ¿Te gustaría sumarte a nuestro <strong>Programa de Beneficios FarmaPlus</strong> para acceder a descuentos, ventajas y promociones exclusivas?<br><br>Es simple y rápido 🚀 ¡Y empezarás a disfrutar de los beneficios de ser parte!', 'incoming', 800);
+  await addOptions([
+    { label: '✅ Sí, quiero sumarme', action: () => userSaidYes() },
+    { label: '❌ No, gracias', action: () => userSaidNo() }
+  ], 1800);
+}
+
+async function userSaidNo() {
+  await addBubble('No, gracias', 'outgoing');
+  await addBubble('¡No hay problema! Entiendo perfectamente. 😊<br><br>Si en otro momento cambias de opinión, solo tenés que escribir <strong>"Suscripción"</strong> y estaré listo para ayudarte.<br><br>¡Que tengas un excelente día! 🌟', 'incoming', 600);
+  state = 'end-no';
+  showRestartHint();
+}
+
+async function userSaidYes() {
+  await addBubble('✅ Sí, quiero sumarme', 'outgoing');
+  await addBubble('¡Genial! 🎉 Comencemos con tu registro. Solo necesito algunos datos.<br><br>¿Cuál es tu <strong>Nombre y Apellido</strong>?', 'incoming', 700);
+  state = 'ask-name';
+  enableInput('Tu nombre y apellido...');
+}
+
+function enableInput(placeholder) {
+  const input = document.getElementById('userInput');
+  input.removeAttribute('readonly');
+  input.placeholder = placeholder;
+  input.focus();
+}
+
+function disableInput() {
+  const input = document.getElementById('userInput');
+  input.value = '';
+  input.setAttribute('readonly', true);
+  input.placeholder = 'Escribe un mensaje...';
+}
+
+async function sendUserText() {
+  const input = document.getElementById('userInput');
+  const val = input.value.trim();
+  if (!val || input.hasAttribute('readonly')) return;
+
+  input.value = '';
+  disableInput();
+
+  if (state === 'ask-name') {
+    userData.name = val;
+    await addBubble(val, 'outgoing');
+    await addBubble(`Gracias <strong>${val.split(' ')[0]}</strong> 😊<br><br>¿Cuál es tu <strong>DNI</strong>?`, 'incoming', 700);
+    state = 'ask-dni';
+    enableInput('Tu número de DNI...');
+
+  } else if (state === 'ask-dni') {
+    if (!/^\d{7,8}$/.test(val.replace(/\./g,''))) {
+      await addBubble(val, 'outgoing');
+      await addBubble('⚠️ El DNI ingresado no parece válido. Por favor ingresá solo números (7 u 8 dígitos).', 'incoming', 600);
+      enableInput('Tu número de DNI...');
+      return;
+    }
+    userData.dni = val;
+    await addBubble(val, 'outgoing');
+    await addBubble('Perfecto ✅<br><br>¿Cuál es tu <strong>Email</strong>?', 'incoming', 700);
+    state = 'ask-email';
+    enableInput('Tu email...');
+
+  } else if (state === 'ask-email') {
+    if (!val.includes('@') || !val.includes('.')) {
+      await addBubble(val, 'outgoing');
+      await addBubble('⚠️ El email no parece válido. Por favor revisalo e ingresalo nuevamente.', 'incoming', 600);
+      enableInput('Tu email...');
+      return;
+    }
+    userData.email = val;
+    await addBubble(val, 'outgoing');
+    await addBubble(`¡Casi listo! 🎯<br><br>Para finalizar tu registro en <strong>Beneficios FarmaPlus</strong>, es necesario que aceptes nuestros Términos y Condiciones. Podés leerlos acá:<br><br><a href="https://www.farmaplus.com.ar/tyc-programa" target="_blank">📄 farmaplus.com.ar/tyc-programa</a>`, 'incoming', 700);
+    await addOptions([
+      { label: '✅ Sí, acepto los Términos y Condiciones', action: () => userAcceptedTyC() },
+      { label: '❌ No acepto', action: () => userDeclinedTyC() }
+    ], 1800);
+    state = 'ask-tyc';
+
+  } else if (state === 'suscripcion') {
+    if (val.toLowerCase().trim() === 'suscripción' || val.toLowerCase().trim() === 'suscripcion') {
+      disableInput();
+      state = 'welcome';
+      await addBubble(val, 'outgoing');
+      await addBubble('¡Claro! Retomemos 😊 ¿Te gustaría sumarte a nuestro <strong>Programa de Beneficios FarmaPlus</strong>?', 'incoming', 700);
+      await addOptions([
+        { label: '✅ Sí, quiero sumarme', action: () => userSaidYes() },
+        { label: '❌ No, gracias', action: () => userSaidNo() }
+      ], 1800);
+    } else {
+      disableInput();
+    }
+  }
+}
+
+async function userAcceptedTyC() {
+  await addBubble('✅ Sí, acepto los Términos y Condiciones', 'outgoing');
+  await addBubble(`🎉 <strong>¡Bienvenido/a oficialmente ${userData.name ? userData.name.split(' ')[0] : ''}!</strong><br><br>Ya sos parte de <strong>Beneficios FarmaPlus</strong> 💚<br><br>A partir de ahora, solo mencionando tu <strong>DNI ${userData.dni || ''}</strong> en cualquiera de nuestras sucursales, canales o comprando online, ¡comenzarás a disfrutar de los beneficios!`, 'incoming', 700);
+  state = 'end-success';
+  showRestartHint();
+}
+
+async function userDeclinedTyC() {
+  await addBubble('❌ No acepto', 'outgoing');
+  await addBubble('Entiendo perfectamente. 😔<br><br>Para poder darte de alta en <strong>Beneficios FarmaPlus</strong> y aplicar los descuentos en tus compras, es un requisito legal aceptar las bases del programa.<br><br>Por el momento no podremos avanzar con tu registro. Si cambias de opinión podés escribir <strong>"Suscripción"</strong> y estaré listo para ayudarte.<br><br>¡Que tengas un excelente día! 🌟', 'incoming', 700);
+  state = 'suscripcion';
+  enableInput('Escribí "Suscripción" para reintentar...');
+}
+
+function showRestartHint() {
+  setTimeout(() => {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'text-align:center;font-size:11px;color:#667781;margin-top:8px;';
+    hint.textContent = '— Usá el botón ↺ Reiniciar para volver a simular el flujo —';
+    chat.appendChild(hint);
+    scrollBottom();
+  }, 1200);
+}
+
+function resetFlow() {
+  chat.innerHTML = '<div class="date-divider">Hoy</div>';
+  userData = {};
+  state = 'start';
+  disableInput();
+  startFlow();
+}
+
+// Handle Enter key
+document.getElementById('userInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendUserText();
+});
+
+// Boot
+startFlow();
+</script>
+</body>
+</html>
